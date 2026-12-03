@@ -5,6 +5,9 @@
 (function () {
   if (window.__pmUpdate) return; window.__pmUpdate = true;
 
+  // ---- Vendedor trae vendedor: si entró con un link de invitación (?inv=xxxxxxxx), lo guardamos para el registro ----
+  try { var mInv = /[?&]inv=([0-9a-f]{8})(?:&|$)/i.exec(location.search); if (mInv) localStorage.setItem('pm_inv', mInv[1].toLowerCase()); } catch (e) {}
+
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js'); } catch (e) {}
 
   // ---- Desde donde usa Plaza Market esta persona: la app de Play Store o la pagina web ----
