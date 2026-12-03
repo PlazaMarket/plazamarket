@@ -271,7 +271,7 @@
         .menu-salir { color: #FCA5A5; margin-top: 0.6rem; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem; cursor: pointer; }
     </style>
 <style>.photo-move{display:flex;gap:4px;justify-content:center;margin-top:3px;}.photo-move-btn{background:rgba(96,165,250,0.2);border:1px solid rgba(96,165,250,0.45);color:#dbeafe;border-radius:6px;width:32px;height:26px;font-size:14px;line-height:1;cursor:pointer;padding:0;}.photo-move-btn[disabled]{opacity:0.3;cursor:default;}.photo-portada{position:absolute;top:4px;left:4px;background:#f59e0b;color:#1e293b;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;z-index:3;}</style>
-<meta name="pm-version" content="202612031100">
+<meta name="pm-version" content="202612031200">
 </head>
 <body>
     <div id="authLoading"><span class="spinner-mini"></span> Verificando tu sesión...</div>
@@ -493,7 +493,7 @@
 
             <section class="glass-card p-6 sm:p-7" id="seccionInvitar" style="display:none">
                 <h2 class="text-lg font-bold text-white mb-1">🤝 Invitá a otro emprendedor</h2>
-                <p class="text-sm text-slate-400 mb-4">¿Conocés a alguien que vende? Pasale tu link. Cuando se registre, queda anotado que llegó por vos.</p>
+                <p class="text-sm text-slate-400 mb-4">¿Conocés a alguien que vende? Pasale tu link. Por cada emprendedor que se registre con tu link y haga su primera venta, <strong style="color:#86efac;">ganás 2 ventas sin comisión</strong> (hasta 10 en total).</p>
                 <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">
                     <input id="invLink" readonly onclick="this.select()" style="flex:1;min-width:210px;background:#0f172a;border:1px solid rgba(255,255,255,.14);color:#e2e8f0;border-radius:9px;padding:.55rem .7rem;font-size:.88rem;">
                     <button type="button" onclick="pmInvCopiar()" style="background:#1e293b;border:1px solid rgba(255,255,255,.14);color:#7dd3fc;font-weight:700;border-radius:9px;padding:.55rem .95rem;font-size:.88rem;cursor:pointer;">📋 Copiar</button>
@@ -2120,7 +2120,7 @@ function pmCompartir(p, propio){
       document.getElementById('invLink').value=link;
       document.getElementById('seccionInvitar').style.display='';
       var c=await supabaseClient.rpc('pm_mis_invitados'); var d=c&&c.data;
-      if(d && d.invitados>0) document.getElementById('invCuenta').textContent='Se registraron con tu link: '+d.invitados+' · Ya publicaron: '+d.publicaron;
+      if(d && d.invitados>0) document.getElementById('invCuenta').textContent='Se registraron con tu link: '+d.invitados+' · Ya publicaron: '+d.publicaron+' · Ya vendieron: '+(d.vendieron||0)+' · Ventas sin comisión disponibles: '+(d.disponibles||0);
     }catch(e){}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
