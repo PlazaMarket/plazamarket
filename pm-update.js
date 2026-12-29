@@ -111,3 +111,41 @@
   });
   window.addEventListener('focus', revisar);
 })();
+
+// ---- Logo de temporada (automatico, Tincho 28/12/2026): gorro de Papa Noel del 1 al 25/12 y corona de Reyes del 26/12 al 6/1 (hora Argentina). Fuera de esas fechas no hace nada. ----
+(function () {
+  try {
+    var ar = new Date(Date.now() - 3 * 3600 * 1000);
+    var m = ar.getUTCMonth() + 1, d = ar.getUTCDate();
+    var tipo = (m === 12 && d <= 25) ? 'gorro' : (((m === 12 && d >= 26) || (m === 1 && d <= 6)) ? 'corona' : '');
+    if (!tipo) return;
+    var CORONA = '<defs><linearGradient id="pmTgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE58A"/><stop offset=".55" stop-color="#F5B800"/><stop offset="1" stop-color="#C98A00"/></linearGradient></defs>'
+      + '<g transform="rotate(-10 50 6)"><polygon points="20,12 20,-10 30,1 37,-17 45,0 50,-24 55,0 63,-17 70,1 80,-10 80,12" fill="url(#pmTgC)" stroke="#8a5a00" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<circle cx="20" cy="-11" r="3.4" fill="#FFE58A" stroke="#8a5a00" stroke-width="1"/><circle cx="37" cy="-18" r="3.4" fill="#FFE58A" stroke="#8a5a00" stroke-width="1"/><circle cx="50" cy="-25" r="3.6" fill="#FFE58A" stroke="#8a5a00" stroke-width="1"/><circle cx="63" cy="-18" r="3.4" fill="#FFE58A" stroke="#8a5a00" stroke-width="1"/><circle cx="80" cy="-11" r="3.4" fill="#FFE58A" stroke="#8a5a00" stroke-width="1"/>'
+      + '<rect x="18" y="3" width="64" height="11" rx="3" fill="url(#pmTgC)" stroke="#8a5a00" stroke-width="1.6"/><circle cx="32" cy="8.5" r="3" fill="#E11D48"/><ellipse cx="50" cy="8.5" rx="4.5" ry="3.4" fill="#10B981"/><circle cx="68" cy="8.5" r="3" fill="#3B82F6"/></g>';
+    var GORRO = '<g transform="rotate(-8 50 6)"><path d="M22 6 C26 -18 46 -32 68 -28 C84 -25 94 -12 96 6 L88 8 C86 -6 80 -14 70 -14 C58 -14 64 0 78 6 Z" fill="#DC2626" stroke="#7f1d1d" stroke-width="1.4" stroke-linejoin="round"/>'
+      + '<rect x="16" y="0" width="68" height="13" rx="6.5" fill="#fff" stroke="#cbd5e1" stroke-width="1"/><circle cx="93" cy="9" r="7" fill="#fff" stroke="#cbd5e1" stroke-width="1"/></g>';
+    var NS = 'http://www.w3.org/2000/svg';
+    function decorar() {
+      var lista = document.querySelectorAll('svg[viewBox="0 0 100 116"]');
+      for (var i = 0; i < lista.length; i++) {
+        var s = lista[i];
+        if (s.getAttribute('data-temporada')) continue;
+        s.setAttribute('data-temporada', tipo);
+        s.style.overflow = 'visible';
+        var g = document.createElementNS(NS, 'g');
+        g.innerHTML = tipo === 'corona' ? CORONA : GORRO;
+        s.appendChild(g);
+      }
+      try {
+        var fav = '<svg xmlns="' + NS + '" viewBox="-6 -34 112 150"><rect x="-6" y="-34" width="112" height="150" rx="26" fill="#0057E7"/><path d="M50 8 C31 8 16 23 16 42 C16 66 50 108 50 108 C50 108 84 66 84 42 C84 23 69 8 50 8 Z" fill="#fff"/><circle cx="50" cy="40" r="13" fill="#0057E7"/>' + (tipo === 'corona' ? CORONA : GORRO) + '</svg>';
+        var l = document.querySelector('link[rel="icon"]');
+        if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
+        l.type = 'image/svg+xml';
+        l.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fav);
+      } catch (e) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorar); else decorar();
+    setTimeout(decorar, 1500);
+  } catch (e) {}
+})();
