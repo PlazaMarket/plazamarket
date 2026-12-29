@@ -137,6 +137,23 @@
         g.innerHTML = tipo === 'corona' ? CORONA : GORRO;
         s.appendChild(g);
       }
+      var FONDO = '<svg xmlns="' + NS + '" viewBox="-50 -41.6 200 200"><rect x="-50" y="-41.6" width="200" height="200" fill="#0057E7"/><path d="M50 8 C31 8 16 23 16 42 C16 66 50 108 50 108 C50 108 84 66 84 42 C84 23 69 8 50 8 Z" fill="#fff"/><circle cx="50" cy="40" r="13" fill="#0057E7"/>' + (tipo === 'corona' ? CORONA : GORRO) + '</svg>';
+      var imgs = document.querySelectorAll('img[src*="icon-192"], img[src*="icon-512"]');
+      for (var j = 0; j < imgs.length; j++) {
+        if (imgs[j].getAttribute('data-temporada')) continue;
+        imgs[j].setAttribute('data-temporada', tipo);
+        imgs[j].src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FONDO);
+      }
+      var pins = document.querySelectorAll('div.pin');
+      for (var k = 0; k < pins.length; k++) {
+        if (pins[k].getAttribute('data-temporada')) continue;
+        pins[k].setAttribute('data-temporada', tipo);
+        var sp = document.createElement('span');
+        sp.style.display = 'inline-flex';
+        sp.innerHTML = '<svg viewBox="0 -30 100 146" width="34" height="50" style="flex-shrink:0;overflow:visible"><defs><linearGradient id="pmTgP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><path d="M50 8 C31 8 16 23 16 42 C16 66 50 108 50 108 C50 108 84 66 84 42 C84 23 69 8 50 8 Z" fill="url(#pmTgP)"/><circle cx="50" cy="40" r="13" fill="#0B1120"/>' + (tipo === 'corona' ? CORONA : GORRO) + '</svg>';
+        pins[k].parentNode.insertBefore(sp, pins[k]);
+        pins[k].style.display = 'none';
+      }
       try {
         var fav = '<svg xmlns="' + NS + '" viewBox="-6 -34 112 150"><rect x="-6" y="-34" width="112" height="150" rx="26" fill="#0057E7"/><path d="M50 8 C31 8 16 23 16 42 C16 66 50 108 50 108 C50 108 84 66 84 42 C84 23 69 8 50 8 Z" fill="#fff"/><circle cx="50" cy="40" r="13" fill="#0057E7"/>' + (tipo === 'corona' ? CORONA : GORRO) + '</svg>';
         var l = document.querySelector('link[rel="icon"]');
