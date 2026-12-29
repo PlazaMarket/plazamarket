@@ -1,0 +1,46 @@
+name: Logo de temporada
+
+# Cambia solo los iconos de la web (acceso directo / favicon):
+#   gorro de Papa Noel: 1/12 al 1/1 inclusive
+#   corona de Reyes:    2/1 al 7/1 inclusive
+#   logo original:      desde el 8/1
+# Corre todos los dias a las 00:05 y 09:13 (hora Argentina); si no hay que cambiar nada, no hace nada.
+
+on:
+  schedule:
+    - cron: '5 3 * * *'
+    - cron: '13 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  iconos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Elegir y copiar iconos
+        id: cambio
+        run: |
+          M=$(TZ=America/Argentina/Buenos_Aires date +%-m)
+          D=$(TZ=America/Argentina/Buenos_Aires date +%-d)
+          if [ "$M" = "12" ] || { [ "$M" = "1" ] && [ "$D" = "1" ]; }; then T=gorro
+          elif [ "$M" = "1" ] && [ "$D" -ge 2 ] && [ "$D" -le 7 ]; then T=corona
+          else T=original; fi
+          echo "Hoy toca: $T"
+          cp "temporada/icon-192-$T.png" icon-192.png
+          cp "temporada/icon-512-$T.png" icon-512.png
+          if git diff --quiet; then echo "cambio=no" >> "$GITHUB_OUTPUT"; else echo "cambio=si" >> "$GITHUB_OUTPUT"; echo "tipo=$T" >> "$GITHUB_OUTPUT"; fi
+      - name: Guardar y publicar
+        if: steps.cambio.outputs.cambio == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "PlazaMarket"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add icon-192.png icon-512.png
+          git commit -m "Icono de temporada: ${{ steps.cambio.outputs.tipo }}"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "La pagina se publica sola con el push"
