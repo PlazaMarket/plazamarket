@@ -112,12 +112,12 @@
   window.addEventListener('focus', revisar);
 })();
 
-// ---- Logo de temporada (automatico, Tincho 28/12/2026): gorro de Papa Noel del 1 al 25/12 y corona de Reyes del 26/12 al 6/1 (hora Argentina). Fuera de esas fechas no hace nada. ----
+// ---- Logo de temporada (automatico, Tincho 28/12/2026): gorro de Papa Noel del 1/12 al 1/1 inclusive y corona de Reyes del 2/1 al 7/1 inclusive (hora Argentina). Fuera de esas fechas no hace nada. ----
 (function () {
   try {
     var ar = new Date(Date.now() - 3 * 3600 * 1000);
     var m = ar.getUTCMonth() + 1, d = ar.getUTCDate();
-    var tipo = (m === 12 && d <= 25) ? 'gorro' : (((m === 12 && d >= 26) || (m === 1 && d <= 6)) ? 'corona' : '');
+    var tipo = (m === 12 || (m === 1 && d === 1)) ? 'gorro' : ((m === 1 && d >= 2 && d <= 7) ? 'corona' : '');
     if (!tipo) return;
     var CORONA = '<defs><linearGradient id="pmTgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE58A"/><stop offset=".55" stop-color="#F5B800"/><stop offset="1" stop-color="#C98A00"/></linearGradient></defs>'
       + '<g transform="rotate(-10 50 6)"><polygon points="20,12 20,-10 30,1 37,-17 45,0 50,-24 55,0 63,-17 70,1 80,-10 80,12" fill="url(#pmTgC)" stroke="#8a5a00" stroke-width="1.6" stroke-linejoin="round"/>'
