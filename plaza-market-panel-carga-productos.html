@@ -165,6 +165,7 @@
         .photo-scanning { display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.68rem; color: #93C5FD; font-weight: 700; }
         .photo-approved-badge { font-size: 0.68rem; font-weight: 800; color: #34D399; }
         .photo-rejected-badge { font-size: 0.68rem; font-weight: 800; color: #F87171; }
+        .photo-apelar-btn { margin-top: 0.45rem; width: 100%; font-size: 0.66rem; font-weight: 800; color: #FDE68A; background: rgba(250,204,21,0.1); border: 1px solid rgba(250,204,21,0.45); border-radius: 0.6rem; padding: 0.4rem 0.3rem; line-height: 1.25; cursor: pointer; }
         .photo-reject-reason { font-size: 0.63rem; color: #FCA5A5; margin-top: 0.4rem; line-height: 1.4; }
         .photo-remove-btn { font-size: 0.65rem; color: rgba(226,232,240,0.4); background: none; border: none; cursor: pointer; margin-top: 0.5rem; }
         .photo-remove-btn:hover { color: #FCA5A5; }
@@ -474,7 +475,7 @@
                                 <li>Instagram, Facebook o @usuarios</li>
                                 <li>Links o mails</li>
                             </ul>
-                            <span style="color:#cbd5e1;">Usá fotos o videos del producto o de tu trabajo (no capturas de estados ni folletos). Quitá la rechazada y subí otra.</span>
+                            <span style="color:#cbd5e1;">Usá fotos o videos del producto o de tu trabajo (no capturas de estados ni folletos). Quitá la rechazada y subí otra. Si tu foto no tiene nada de eso, tocá «No tiene datos de contacto: publicar igual» y la revisa una persona del equipo.</span>
                         </div>
                     </div>
 
@@ -1181,6 +1182,32 @@
             }
         }
 
+        // Si la revisión automática se equivocó, el vendedor NO queda trabado: aprueba la foto él mismo,
+        // la publicación sale igual y una persona del equipo la revisa después (queda en Reportes del panel).
+        function pmApelarFoto(id) {
+            const p = uploadedPhotos.find(x => x.id === id);
+            if (!p) return;
+            p.reasonOriginal = p.reason; p.apelada = true; p.approved = true; p.reason = null;
+            renderPhotoSlots();
+            showToast('👍 Listo: la foto queda aprobada. Una persona del equipo la va a revisar.', 'success');
+        }
+        async function pmAvisarApelaciones() {
+            try {
+                const ap = uploadedPhotos.filter(p => p.apelada);
+                if (!ap.length || !usuarioActual) return;
+                let pid = editandoId;
+                if (!pid) {
+                    const r = await supabaseClient.from('productos').select('id').eq('usuario_id', usuarioActual.id).order('id', { ascending: false }).limit(1);
+                    pid = r.data && r.data[0] && r.data[0].id;
+                }
+                if (!pid) return;
+                const md = usuarioActual.user_metadata || {};
+                const nombre = md.nombre || md.full_name || md.name || usuarioActual.email || 'Vendedor';
+                const motivo = '🤖 Revisión automática de fotos: ' + ap.length + (ap.length === 1 ? ' foto marcada' : ' fotos marcadas') + ' ("' + ap.map(p => p.reasonOriginal).join(' / ') + '"). El vendedor dice que no tiene datos de contacto: mirarla y, si está bien, no hacer nada.';
+                await supabaseClient.from('pm_reportes').insert({ producto_id: pid, autor_id: usuarioActual.id, autor_nombre: String(nombre).slice(0, 80), motivo: motivo.slice(0, 500) });
+            } catch (e) { console.error(e); }
+        }
+
         function removePhoto(photoId) {
             uploadedPhotos = uploadedPhotos.filter(p => p.id !== photoId);
             renderPhotoSlots();
@@ -1242,8 +1269,8 @@
                 if (!p) return '';
                 let statusBlock;
                 if (!p.scanned) statusBlock = '<div class="photo-scanning"><span class="spinner-mini"></span>Analizando...</div>';
-                else if (p.approved) statusBlock = `<div class="photo-approved-badge">✓ Aprobad${p.isVideo ? 'o' : 'a'}</div>`;
-                else statusBlock = `<div class="photo-rejected-badge">✗ Rechazad${p.isVideo ? 'o' : 'a'}</div><p class="photo-reject-reason">${p.reason}</p>`;
+                else if (p.approved) statusBlock = p.apelada ? `<div class="photo-approved-badge">✓ Aprobad${p.isVideo ? 'o' : 'a'} · la revisa el equipo</div>` : `<div class="photo-approved-badge">✓ Aprobad${p.isVideo ? 'o' : 'a'}</div>`;
+                else statusBlock = `<div class="photo-rejected-badge">✗ Rechazad${p.isVideo ? 'o' : 'a'}</div><p class="photo-reject-reason">${p.reason}</p><button type="button" class="photo-apelar-btn" onclick="pmApelarFoto(${p.id})">🙋 No tiene datos de contacto: publicar igual</button>`;
                 return `<div class="photo-slot ${p.scanned && !p.approved ? 'photo-slot-rejected' : ''}" data-key="${pmAttr(k)}">
                     ${p.isVideo ? `<video src="${p.imageUrl}" class="photo-slot-real-img" muted playsinline preload="metadata"></video><div style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;">🎥 Video</div>` : `<img src="${p.imageUrl}" alt="Foto" class="photo-slot-real-img">`}
                     ${statusBlock}
@@ -1430,6 +1457,7 @@ async function publishProduct() {
                     ({ error } = await supabaseClient.from('productos').insert(datos));
                 }
                 if (error) throw error;
+                await pmAvisarApelaciones();
 
                 showToast(editandoId ? `✅ Cambios guardados` : `✅ "${title}" publicado con éxito`, 'success');
                 limpiarFormulario();
