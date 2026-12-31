@@ -62,12 +62,17 @@
     return el;
   }
 
+  /* Localidades que cambiaron de nombre o se escriben distinto: se guardan con UN solo nombre.
+     (Tincho 31/12/2026: Villa Madero ahora es Ciudad Madero) */
+  var ALIAS_LOC = { 'villa madero': 'Ciudad Madero', 'v. madero': 'Ciudad Madero', 'v.madero': 'Ciudad Madero', 'vla madero': 'Ciudad Madero', 'vlla madero': 'Ciudad Madero' };
+  function normLoc(s) { var k = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); return ALIAS_LOC[k] || s; }
+
   function cp4(v) { var m = String(v || '').toUpperCase().match(/\d{4}/); return m ? m[0] : ''; }
 
   /* Lee y valida. Devuelve { provincia, localidad, cp } o { error } */
   function leer(el) {
     var provincia = el.querySelector('.pmu-prov').value.trim();
-    var localidad = el.querySelector('.pmu-loc').value.trim().replace(/\s+/g, ' ');
+    var localidad = normLoc(el.querySelector('.pmu-loc').value.trim().replace(/\s+/g, ' '));
     var cp = cp4(el.querySelector('.pmu-cp').value);
     if (!provincia) return { error: 'Elegí tu provincia.' };
     if (localidad.length < 2) return { error: 'Escribí tu localidad.' };
@@ -96,7 +101,7 @@
   function valores(perf, user) {
     var m = (user && user.user_metadata) || {};
     perf = perf || {};
-    return { provincia: perf.provincia || m.provincia || '', localidad: perf.localidad || m.localidad || '', cp: perf.cp_origen || m.cp || '' };
+    return { provincia: perf.provincia || m.provincia || '', localidad: normLoc(perf.localidad || m.localidad || ''), cp: perf.cp_origen || m.cp || '' };
   }
 
   /* Aviso de una sola vez para los que ya estaban registrados */
@@ -210,5 +215,5 @@
     } catch (e) {}
   }
 
-  window.PMU = { montar: montar, leer: leer, setear: setear, guardar: guardar, valores: valores, pedirSiFalta: pedirSiFalta, cp4: cp4, celularValido: celularValido, faltantes: faltantes, verificarCuenta: verificarCuenta, cartelIncompleta: cartelIncompleta };
+  window.PMU = { normLoc: normLoc, montar: montar, leer: leer, setear: setear, guardar: guardar, valores: valores, pedirSiFalta: pedirSiFalta, cp4: cp4, celularValido: celularValido, faltantes: faltantes, verificarCuenta: verificarCuenta, cartelIncompleta: cartelIncompleta };
 })();
